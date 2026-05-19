@@ -26,4 +26,16 @@ class KalmanFilter:
         #   x_new = x_pred + K · (measurement - C · x_pred)
         #   P_new = (1 - K · C) · P_pred
         # self.x, self.P 갱신 후 self.x 반환.
+        
+        x_pred = self.A * self.x + self.B * control_input
+        P_pred = (self.A**2) * self.P + self.Q
+        
+        K = (P_pred * self.C) / ((self.C**2) * P_pred + self.R)
+        x_new = x_pred + K * (measurement - self.C * x_pred)
+        P_new = (1 - K * self.C) * P_pred
+
+        self.x = x_new
+        self.P = P_new
+        
+        return self.x
         raise NotImplementedError

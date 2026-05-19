@@ -32,4 +32,16 @@ class KalmanFilter2D:
         #   x_new = x_pred + K * innovation
         #   P_new = (np.eye(2) - np.outer(K, C)) @ P_pred
         # self.x, self.P 갱신 후 self.x 반환.
+
+        # Predict:
+        self.x = self.A @ self.x + self.B * control_input
+        self.P = self.A @ self.P @ self.A.T + self.Q
+        # Update:
+        S = self.C @ self.P @ self.C + self.R      
+        K = (self.P @ self.C) / S  
+        innovation = measurement - self.C @ self.x
+        self.x = self.x + K * innovation
+        self.P = (np.eye(2) - np.outer(K, self.C)) @ self.P
+
+        return self.x
         raise NotImplementedError
