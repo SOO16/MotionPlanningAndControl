@@ -19,7 +19,13 @@ class Global2Local:
         # 2) R(θ) = [[cosθ, -sinθ], [sinθ, cosθ]]
         # 3) 각 점에 대해: local_pt = R · (global_pt - [x_ego, y_ego])
         # 결과를 self.local_points 에 저장하고 반환
-        raise NotImplementedError
+        theta = -yaw_ego
+        R_theta = np.array([[np.cos(theta), -np.sin(theta)],
+                            [np.sin(theta), np.cos(theta)]])
+        translated = points - np.array([x_ego, y_ego])
+        self.local_points = (R_theta @ translated.T).T
+        return self.local_points
+
 
 
 class PolynomialFitting:
@@ -34,7 +40,13 @@ class PolynomialFitting:
         # 2) b_i = points[i][1]
         # 3) coeff = (Aᵀ A)⁻¹ Aᵀ b   (정상방정식; np.linalg.inv 사용)
         # 결과를 self.coeff 에 저장하고 반환
-        raise NotImplementedError
+        x = points[:, 0]
+        b = points[:, 1].reshape(-1, 1)
+        powers = np.arange(self.degree, -1, -1)
+        A = x[:, np.newaxis] ** powers
+        self.coeff = np.linalg.inv(A.T @ A) @ A.T @ b
+        return self.coeff
+
 
 
 class PolynomialValue:
@@ -48,4 +60,9 @@ class PolynomialValue:
         # TODO: 주어진 coeff (고차 → 저차 순서) 로 x 배열에서 y 값 평가.
         # 각 i 에 대해: y[i] = Σ_j coeff[j] · x[i] ** (degree - j)
         # 결과를 self.y, self.points 에 저장하고 self.y 반환
-        raise NotImplementedError
+        powers = np.arange(self.degree, -1, -1)
+        A = x[:, np.newaxis] ** powers
+        self.y = A @ coeff
+        self.points = np.column_stack([x, self.y.flatten()])
+        return self.y
+

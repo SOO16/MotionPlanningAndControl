@@ -23,4 +23,12 @@ class ConstantSpacePID:
         # - error_sum += error * dt
         # - u = kp*error + kd*d_error + ki*error_sum
         # - prev_error 갱신
+        error = (target_x - ego_x) - self.target_space
+        d_error = 0
+        if self.prev_error is not None:
+            d_error = (error - self.prev_error)/self.dt
+        self.error_sum += error * self.dt
+        u = self.kp * error + self.kd * d_error + self.ki * self.error_sum
+        self.prev_error = error
+        return u
         raise NotImplementedError

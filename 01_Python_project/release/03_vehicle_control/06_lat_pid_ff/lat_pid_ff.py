@@ -34,4 +34,15 @@ class LatPIDFF:
         # 5) ff_term = vx² · 2 · coeff[-3]   (곡률 ≈ y''(0) = 2·coeff[-3])
         # 6) δ = kp*error + kd*d_error + ki*error_sum + kff*ff_term
         # 7) prev_error 갱신
+        d_lh = self.lookahead_time * vx
+        error = _polyval_at(coeff, d_lh)
+        d_error = 0
+        if self.prev_error is not None:
+            d_error =  (error - self.prev_error)/self.dt
+        ff_term = vx**2 * 2 * coeff[-3][0]
+        self.error_sum += error * self.dt
+        δ = self.kp*error + self.kd*d_error + self.ki*self.error_sum \
+            + self.kff*ff_term
+        self.prev_error = error
+        return δ
         raise NotImplementedError

@@ -18,4 +18,8 @@ class Stanley:
         # 2) cross_track   = coeff[-1]   (상수항: e_y, ego ↔ path 의 y 거리)
         # 3) δ = heading_error + atan( k · cross_track / (vx + ε) )
         # ε 는 저속 0 분모 회피
+        heading_error = coeff[-2][0]
+        cross_track = coeff[-1][0]
+        δ = heading_error + np.atan(self.k * cross_track / (vx + self.epsilon))
+        return δ 
         raise NotImplementedError

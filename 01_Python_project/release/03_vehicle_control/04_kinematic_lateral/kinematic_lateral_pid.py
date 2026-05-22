@@ -4,7 +4,6 @@
 """
 from __future__ import annotations
 
-
 class KinematicLateralPID:
     def __init__(self, kp: float, kd: float, ki: float, dt: float):
         self.kp = kp
@@ -20,4 +19,12 @@ class KinematicLateralPID:
         # - 첫 호출 D=0
         # - error_sum += error * dt
         # - 반환값 단위: 라디안 (조향각 δ)
+        error = reference_Y - ego_Y
+        d_error = 0
+        if self.prev_error is not None:
+            d_error = (error - self.prev_error) / self.dt
+        self.error_sum += error * self.dt
+        delta = self.kp*error + self.kd*d_error + self.ki * self.error_sum
+        self.prev_error = error
+        return delta
         raise NotImplementedError

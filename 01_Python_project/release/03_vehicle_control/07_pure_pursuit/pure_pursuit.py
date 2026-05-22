@@ -25,4 +25,8 @@ class PurePursuit:
         # 2) y_lh = _polyval_at(coeff, d_lh)
         # 3) δ = atan( 2 · L · y_lh / (d_lh² + y_lh² + ε) )
         #    ε(=_EPS) 는 0 분모 회피 (직진 시점 y_lh=0 안전)
+        d_lh = self.lookahead_time * vx
+        y_lh = _polyval_at(coeff, d_lh)
+        δ = np.atan( 2 * self.L * y_lh / (d_lh**2 + y_lh**2 + _EPS))
+        return δ 
         raise NotImplementedError
